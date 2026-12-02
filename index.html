@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard 1L5G — POLIMAS</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ══════════════════════ NAVBAR ══════════════════════ -->
+<nav class="navbar-top">
+    <button class="toggle-btn" onclick="toggleSidebar()">&#9776;</button>
+    <div class="brand">
+        🎓 1L5G POLIMAS &nbsp;<span>| Tracer Study Graduan</span>
+    </div>
+    <div class="nav-right">
+        <span>📅 <span id="current-date"></span></span>
+        <span>👤 Pentadbir</span>
+    </div>
+</nav>
+
+<!-- ══════════════════════ SIDEBAR ══════════════════════ -->
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-section-title">Menu Utama</div>
+    <a href="#" class="nav-link active" id="menu-dashboard" onclick="showSection('dashboard', this)">
+        <span class="icon">🏠</span> Dashboard
+    </a>
+    <a href="#" class="nav-link" id="menu-laporan" onclick="showSection('laporan', this)">
+        <span class="icon">📊</span> Laporan
+    </a>
+    <div class="sidebar-section-title">Maklumat</div>
+    <a href="#" class="nav-link" id="menu-sesi1" onclick="showSection('sesi1', this)">
+        <span class="icon">📋</span> Sesi 1 2025/26
+    </a>
+    <a href="#" class="nav-link" id="menu-tentang" onclick="showSection('tentang', this)">
+        <span class="icon">ℹ️</span> Tentang 1L5G
+    </a>
+</div>
+
+<!-- ══════════════════════ MAIN CONTENT ══════════════════════ -->
+<div class="main-content">
+
+    <!-- ─────────── SECTION: DASHBOARD ─────────── -->
+    <div id="section-dashboard">
+        <div class="page-header">
+            <h4>📊 Dapatan Tinjauan Status Graduan</h4>
+            <p>Paparan data 1L5G POLIMAS — Tracer Study Graduan</p>
+        </div>
+
+        <!-- Filter Panel -->
+        <div class="filter-panel">
+            <span style="font-weight:700; color:#003580; font-size:0.88rem;">🔍 Tapis Data:</span>
+            <div>
+                <label>Tahun Graduasi</label>
+                <select id="filter-tahun" onchange="applyFilter()">
+                    <option value="semua">Semua Tahun</option>
+                </select>
+            </div>
+            <div>
+                <label>Program</label>
+                <select id="filter-program" onchange="applyFilter()">
+                    <option value="semua">Semua Program</option>
+                </select>
+            </div>
+            <button class="btn-reset" onclick="resetFilter()">↺ Set Semula</button>
+            <span id="filter-info" style="font-size:0.8rem; color:#888; margin-left:auto;"></span>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4 col-xl">
+                <div class="kpi-card total">
+                    <div class="kpi-icon">👥</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Jumlah Responden</div>
+                        <div class="kpi-value" id="kpi-total">0</div>
+                        <div class="kpi-pct">100%</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl">
+                <div class="kpi-card bekerja">
+                    <div class="kpi-icon">✅</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Bekerja</div>
+                        <div class="kpi-value" id="kpi-bekerja">0</div>
+                        <div class="kpi-pct" id="kpi-bekerja-pct">0%</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl">
+                <div class="kpi-card tidak">
+                    <div class="kpi-icon">❌</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Tidak Bekerja</div>
+                        <div class="kpi-value" id="kpi-tidak">0</div>
+                        <div class="kpi-pct" id="kpi-tidak-pct">0%</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl">
+                <div class="kpi-card sambung">
+                    <div class="kpi-icon">📚</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Sambung Belajar</div>
+                        <div class="kpi-value" id="kpi-sambung">0</div>
+                        <div class="kpi-pct" id="kpi-sambung-pct">0%</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl">
+                <div class="kpi-card usahawan">
+                    <div class="kpi-icon">💼</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Usahawan</div>
+                        <div class="kpi-value" id="kpi-usahawan">0</div>
+                        <div class="kpi-pct" id="kpi-usahawan-pct">0%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row g-3 mb-3">
+            <div class="col-md-5">
+                <div class="chart-card">
+                    <div class="chart-title">🍩 Agihan Status Graduan</div>
+                    <canvas id="donutChart"></canvas>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <div class="chart-card">
+                    <div class="chart-title">📊 Status Mengikut Program</div>
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="table-card">
+            <div class="table-title">
+                📋 Senarai Graduan
+                <span class="count-badge" id="table-count">0 rekod</span>
+                <button class="btn-eksport" onclick="eksportCSV()">⬇ Eksport CSV</button>
+            </div>
+            <div class="table-search">
+                <input type="text" id="search-input" placeholder="🔍 Cari nama, program, majikan..." oninput="applyFilter()">
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nama</th>
+                            <th>Program</th>
+                            <th>Tahun</th>
+                            <th>Status</th>
+                            <th>Majikan / Institusi</th>
+                            <th>Gaji (RM)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div><!-- /section-dashboard -->
+
+    <!-- ─────────── SECTION: LAPORAN ─────────── -->
+    <div id="section-laporan" style="display:none;">
+        <div class="page-header">
+            <h4>📄 Laporan 1L5G</h4>
+            <p>Ringkasan laporan dapatan tinjauan status graduan mengikut tahun dan program</p>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">📈 Trend Status Graduan Mengikut Tahun</div>
+            <canvas id="lineChart" height="100"></canvas>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="chart-card">
+                    <div class="chart-title">💰 Purata Gaji Pertama Mengikut Program</div>
+                    <canvas id="gajiChart" height="180"></canvas>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="chart-card">
+                    <div class="chart-title">🏢 Top 5 Majikan</div>
+                    <canvas id="majikanChart" height="180"></canvas>
+                </div>
+            </div>
+        </div>
+    </div><!-- /section-laporan -->
+
+    <!-- ─────────── SECTION: SESI 1 2025/26 ─────────── -->
+    <div id="section-sesi1" style="display:none;">
+        <div class="page-header">
+            <h4>📋 Laporan Agregat — Sesi 1 2025/2026</h4>
+            <p>Dapatan tinjauan status graduan mengikut kategori 1L5G (A–F) bagi Sesi 1 2025/2026</p>
+        </div>
+
+        <!-- KPI Sesi1 -->
+        <div class="row g-3 mb-4" id="sesi1-kpi-row">
+            <div class="col-6 col-md-4 col-xl">
+                <div class="kpi-card total">
+                    <div class="kpi-icon">🎓</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Jumlah Lulusan</div>
+                        <div class="kpi-value" id="s1-lulusan">0</div>
+                        <div class="kpi-pct">100%</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl">
+                <div class="kpi-card bekerja">
+                    <div class="kpi-icon">✅</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Dapat Kerja (A+B+C+E+F)</div>
+                        <div class="kpi-value" id="s1-kerja">0</div>
+                        <div class="kpi-pct" id="s1-kerja-pct">0%</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl">
+                <div class="kpi-card tidak">
+                    <div class="kpi-icon">❌</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Belum Bekerja (D)</div>
+                        <div class="kpi-value" id="s1-d">0</div>
+                        <div class="kpi-pct" id="s1-d-pct">0%</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl">
+                <div class="kpi-card usahawan">
+                    <div class="kpi-icon">💼</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Usahawan (E)</div>
+                        <div class="kpi-value" id="s1-e">0</div>
+                        <div class="kpi-pct" id="s1-e-pct">0%</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl">
+                <div class="kpi-card sambung">
+                    <div class="kpi-icon">📚</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Lanjut Belajar (F)</div>
+                        <div class="kpi-value" id="s1-f">0</div>
+                        <div class="kpi-pct" id="s1-f-pct">0%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="chart-card mb-3">
+            <div class="chart-title">📊 Agihan Kategori A–F Mengikut Program</div>
+            <canvas id="sesi1Chart" height="90"></canvas>
+        </div>
+
+        <!-- Jadual Ringkasan -->
+        <div class="table-card">
+            <div class="table-title">
+                📋 Ringkasan Per Program
+                <span class="count-badge">Sesi 1 2025/26</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Program</th>
+                            <th>Lulusan</th>
+                            <th style="background:#6c757d;">A</th>
+                            <th style="background:#28a745;">B</th>
+                            <th style="background:#17a2b8;">C</th>
+                            <th style="background:#dc3545;">D</th>
+                            <th style="background:#fd7e14;">E</th>
+                            <th style="background:#007bff;">F</th>
+                            <th>Jum. Kerja</th>
+                            <th>% Kerja</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sesi1-tbody"></tbody>
+                </table>
+            </div>
+            <div style="font-size:0.75rem; color:#888; margin-top:10px; padding:0 4px;">
+                <strong>A</strong> = Kerja Tak Ikut Bidang &nbsp;|&nbsp;
+                <strong>B</strong> = Kerja Ikut Bidang &nbsp;|&nbsp;
+                <strong>C</strong> = Menunggu Penempatan &nbsp;|&nbsp;
+                <strong>D</strong> = Belum Bekerja &nbsp;|&nbsp;
+                <strong>E</strong> = Usahawan &nbsp;|&nbsp;
+                <strong>F</strong> = Lanjut Pengajian
+            </div>
+        </div>
+    </div><!-- /section-sesi1 -->
+
+    <!-- ─────────── SECTION: TENTANG ─────────── -->
+    <div id="section-tentang" style="display:none;">
+        <div class="page-header">
+            <h4>ℹ️ Tentang 1L5G POLIMAS</h4>
+        </div>
+        <div class="chart-card">
+            <p style="font-size:0.95rem;"><strong>1L5G</strong> adalah <em>Instrumen Dapatan Tinjauan Status Graduan</em> yang digunakan oleh <strong>POLIMAS (Politeknik Sultan Abdul Halim Muadzam Shah)</strong> untuk memantau status graduan selepas tamat pengajian.</p>
+            <hr>
+            <h6 style="color:#003580;">4 Kategori Status Graduan:</h6>
+            <ul style="font-size:0.9rem; line-height:2;">
+                <li>✅ <strong>Bekerja</strong> — Graduan yang telah mendapat pekerjaan tetap atau kontrak</li>
+                <li>❌ <strong>Tidak Bekerja</strong> — Graduan yang masih mencari pekerjaan</li>
+                <li>📚 <strong>Sambung Belajar</strong> — Graduan yang melanjutkan pengajian ke peringkat lebih tinggi</li>
+                <li>💼 <strong>Usahawan</strong> — Graduan yang menjalankan perniagaan sendiri</li>
+            </ul>
+            <hr>
+            <p class="text-muted" style="font-size:0.85rem;">Dashboard ini dibangunkan untuk memudahkan pemantauan dan pelaporan status graduan POLIMAS secara visual dan interaktif.</p>
+        </div>
+    </div><!-- /section-tentang -->
+
+    <!-- Footer -->
+    <div class="footer">
+        © 2024 POLIMAS — Dashboard 1L5G Tracer Study &nbsp;|&nbsp; Dibangunkan untuk pemantauan status graduan
+    </div>
+</div><!-- /main-content -->
+
+<!-- ══════════════════════ SCRIPTS ══════════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="data.js"></script>
+<script>
+// ── Warna Status ──────────────────────────────────
+const STATUS_COLORS = {
+    "Bekerja":         "#28a745",
+    "Tidak Bekerja":   "#dc3545",
+    "Sambung Belajar": "#007bff",
+    "Usahawan":        "#fd7e14"
+};
+
+let donutChart, barChart, lineChart, gajiChart, majikanChart;
+
+// ── Tarikh Semasa ─────────────────────────────────
+document.getElementById("current-date").textContent =
+    new Date().toLocaleDateString("ms-MY", { day:"2-digit", month:"long", year:"numeric" });
+
+// ── Isi Dropdown Filter ───────────────────────────
+function initFilters() {
+    const tahunSel = document.getElementById("filter-tahun");
+    getTahunList().forEach(t => {
+        const o = document.createElement("option");
+        o.value = t; o.textContent = t;
+        tahunSel.appendChild(o);
+    });
+    const progSel = document.getElementById("filter-program");
+    getProgramList().forEach(p => {
+        const o = document.createElement("option");
+        o.value = p; o.textContent = p.replace("Diploma ", "");
+        progSel.appendChild(o);
+    });
+}
+
+// ── Kemaskini KPI ─────────────────────────────────
+function updateKPI(data) {
+    const c = getStatusCount(data);
+    const total = data.length;
+    const pct = n => total > 0 ? ((n / total) * 100).toFixed(1) + "%" : "0%";
+
+    document.getElementById("kpi-total").textContent    = total;
+    document.getElementById("kpi-bekerja").textContent  = c["Bekerja"];
+    document.getElementById("kpi-tidak").textContent    = c["Tidak Bekerja"];
+    document.getElementById("kpi-sambung").textContent  = c["Sambung Belajar"];
+    document.getElementById("kpi-usahawan").textContent = c["Usahawan"];
+
+    document.getElementById("kpi-bekerja-pct").textContent  = pct(c["Bekerja"]);
+    document.getElementById("kpi-tidak-pct").textContent    = pct(c["Tidak Bekerja"]);
+    document.getElementById("kpi-sambung-pct").textContent  = pct(c["Sambung Belajar"]);
+    document.getElementById("kpi-usahawan-pct").textContent = pct(c["Usahawan"]);
+}
+
+// ── Render Donut Chart ────────────────────────────
+function renderDonut(data) {
+    const c = getStatusCount(data);
+    const labels = Object.keys(c);
+    const values = Object.values(c);
+    const colors = labels.map(l => STATUS_COLORS[l]);
+    if (donutChart) donutChart.destroy();
+    donutChart = new Chart(document.getElementById("donutChart"), {
+        type: "doughnut",
+        data: { labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 2, borderColor: "#fff" }] },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: "bottom", labels: { font: { size: 12 }, padding: 15 } },
+                tooltip: { callbacks: { label: ctx => {
+                    const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                    const pct = total > 0 ? ((ctx.parsed / total) * 100).toFixed(1) : 0;
+                    return ` ${ctx.label}: ${ctx.parsed} (${pct}%)`;
+                }}}
+            },
+            cutout: "60%"
+        }
+    });
+}
+
+// ── Render Bar Chart ──────────────────────────────
+function renderBar(data) {
+    const { labels, bekerja, sambung, usahawan, tidak } = getByProgram(data);
+    if (barChart) barChart.destroy();
+    barChart = new Chart(document.getElementById("barChart"), {
+        type: "bar",
+        data: {
+            labels,
+            datasets: [
+                { label: "Bekerja",         data: bekerja,  backgroundColor: "#28a745" },
+                { label: "Sambung Belajar", data: sambung,  backgroundColor: "#007bff" },
+                { label: "Usahawan",        data: usahawan, backgroundColor: "#fd7e14" },
+                { label: "Tidak Bekerja",   data: tidak,    backgroundColor: "#dc3545" }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: "bottom", labels: { font: { size: 11 }, padding: 10 } } },
+            scales: {
+                x: { stacked: true, ticks: { font: { size: 11 } } },
+                y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } }
+            }
+        }
+    });
+}
+
+// ── Render Table ──────────────────────────────────
+let currentTableData = [];
+
+function renderTable(data) {
+    const q = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
+    const filtered = q ? data.filter(g =>
+        g.nama.toLowerCase().includes(q) ||
+        g.program.toLowerCase().includes(q) ||
+        g.status.toLowerCase().includes(q) ||
+        g.majikan.toLowerCase().includes(q)
+    ) : data;
+
+    currentTableData = filtered;
+    document.getElementById("table-count").textContent = filtered.length + " rekod";
+    const tbody = document.getElementById("table-body");
+    tbody.innerHTML = "";
+    const badgeClass = {
+        "Bekerja":         "badge-bekerja",
+        "Tidak Bekerja":   "badge-tidak",
+        "Sambung Belajar": "badge-sambung",
+        "Usahawan":        "badge-usahawan"
+    };
+    filtered.forEach((g, i) => {
+        const gaji = g.gaji > 0 ? "RM " + g.gaji.toLocaleString() : "—";
+        tbody.innerHTML += `
+            <tr>
+                <td>${i + 1}</td>
+                <td>${g.nama}</td>
+                <td style="font-size:0.78rem;">${g.program.replace("Diploma ", "")}</td>
+                <td>${g.tahun}</td>
+                <td><span class="${badgeClass[g.status]}" style="font-size:0.75rem;">${g.status}</span></td>
+                <td>${g.majikan}</td>
+                <td>${gaji}</td>
+            </tr>`;
+    });
+}
+
+// ── Eksport CSV ───────────────────────────────────
+function eksportCSV() {
+    const rows = [["Nama","Program","Tahun","Status","Majikan","Gaji (RM)"]];
+    currentTableData.forEach(g => {
+        rows.push([
+            `"${g.nama}"`,
+            `"${g.program}"`,
+            g.tahun,
+            `"${g.status}"`,
+            `"${g.majikan}"`,
+            g.gaji > 0 ? g.gaji : ""
+        ]);
+    });
+    const csv = rows.map(r => r.join(",")).join("\n");
+    const today = new Date().toISOString().slice(0, 10);
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `graduan-1l5g-${today}.csv`;
+    a.click();
+}
+
+// ── Render Laporan Charts ─────────────────────────
+function renderLaporan() {
+    const tahuns = getTahunList().reverse();
+
+    // Line Chart — Trend
+    const lineDatasets = ["Bekerja","Tidak Bekerja","Sambung Belajar","Usahawan"].map(s => ({
+        label: s,
+        data: tahuns.map(t => graduanData.filter(g => g.tahun === t && g.status === s).length),
+        borderColor: STATUS_COLORS[s],
+        backgroundColor: STATUS_COLORS[s] + "22",
+        tension: 0.3, fill: false, pointRadius: 5
+    }));
+    if (lineChart) lineChart.destroy();
+    lineChart = new Chart(document.getElementById("lineChart"), {
+        type: "line",
+        data: { labels: tahuns, datasets: lineDatasets },
+        options: { responsive: true, plugins: { legend: { position: "bottom" } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+
+    // Bar Chart — Purata Gaji
+    const programs   = getProgramList();
+    const shortLabels = programs.map(p => p.replace("Diploma ","").replace("Kejuruteraan ","K.").replace("Teknologi Maklumat","IT").replace("Pelancongan & Hospitaliti","Pelancongan"));
+    const avgGaji    = programs.map(p => {
+        const bk = graduanData.filter(g => g.program === p && g.gaji > 0);
+        return bk.length > 0 ? Math.round(bk.reduce((a, b) => a + b.gaji, 0) / bk.length) : 0;
+    });
+    if (gajiChart) gajiChart.destroy();
+    gajiChart = new Chart(document.getElementById("gajiChart"), {
+        type: "bar",
+        data: { labels: shortLabels, datasets: [{ label: "Purata Gaji (RM)", data: avgGaji, backgroundColor: "#003580", borderRadius: 5 }] },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+
+    // Horizontal Bar — Top 5 Majikan
+    const majikanCount = {};
+    graduanData.filter(g => g.majikan !== "-" && g.status === "Bekerja").forEach(g => {
+        majikanCount[g.majikan] = (majikanCount[g.majikan] || 0) + 1;
+    });
+    const top5 = Object.entries(majikanCount).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    if (majikanChart) majikanChart.destroy();
+    majikanChart = new Chart(document.getElementById("majikanChart"), {
+        type: "bar",
+        data: { labels: top5.map(m => m[0]), datasets: [{ label: "Bilangan Graduan", data: top5.map(m => m[1]), backgroundColor: "#FFC107", borderRadius: 5 }] },
+        options: { indexAxis: "y", responsive: true, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+}
+
+// ── Render Sesi 1 2025/26 ────────────────────────
+let sesi1Chart;
+function renderSesi1() {
+    const kpi = getLaporanKPI();
+    const pct = (n) => kpi.respond > 0 ? ((n / kpi.respond) * 100).toFixed(1) + "%" : "0%";
+
+    document.getElementById("s1-lulusan").textContent  = kpi.lulusan;
+    document.getElementById("s1-kerja").textContent    = kpi.jumlahKerja;
+    document.getElementById("s1-d").textContent        = kpi.D;
+    document.getElementById("s1-e").textContent        = kpi.E;
+    document.getElementById("s1-f").textContent        = kpi.F;
+    document.getElementById("s1-kerja-pct").textContent = pct(kpi.jumlahKerja);
+    document.getElementById("s1-d-pct").textContent    = pct(kpi.D);
+    document.getElementById("s1-e-pct").textContent    = pct(kpi.E);
+    document.getElementById("s1-f-pct").textContent    = pct(kpi.F);
+
+    // Stacked Bar Chart
+    const labels = laporanSesi1Data.map(r => r.kod);
+    if (sesi1Chart) sesi1Chart.destroy();
+    sesi1Chart = new Chart(document.getElementById("sesi1Chart"), {
+        type: "bar",
+        data: {
+            labels,
+            datasets: [
+                { label: "A (Kerja Tak Ikut Bidang)", data: laporanSesi1Data.map(r => r.A), backgroundColor: "#6c757d" },
+                { label: "B (Kerja Ikut Bidang)",     data: laporanSesi1Data.map(r => r.B), backgroundColor: "#28a745" },
+                { label: "C (Menunggu Penempatan)",    data: laporanSesi1Data.map(r => r.C), backgroundColor: "#17a2b8" },
+                { label: "D (Belum Bekerja)",          data: laporanSesi1Data.map(r => r.D), backgroundColor: "#dc3545" },
+                { label: "E (Usahawan)",               data: laporanSesi1Data.map(r => r.E), backgroundColor: "#fd7e14" },
+                { label: "F (Lanjut Pengajian)",       data: laporanSesi1Data.map(r => r.F), backgroundColor: "#007bff" }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: "bottom", labels: { font: { size: 11 }, padding: 10 } } },
+            scales: {
+                x: { stacked: true, ticks: { font: { size: 11 } } },
+                y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } }
+            }
+        }
+    });
+
+    // Jadual ringkasan
+    const tbody = document.getElementById("sesi1-tbody");
+    tbody.innerHTML = "";
+    laporanSesi1Data.forEach((r, i) => {
+        const pctKerja = r.respond > 0 ? ((r.jumlahKerja / r.respond) * 100).toFixed(1) : "0";
+        tbody.innerHTML += `
+            <tr>
+                <td style="font-size:0.82rem;">${i + 1}</td>
+                <td><strong>${r.kod}</strong></td>
+                <td style="font-size:0.82rem;">${r.lulusan}</td>
+                <td style="font-size:0.82rem;">${r.A || "—"}</td>
+                <td style="font-size:0.82rem;">${r.B || "—"}</td>
+                <td style="font-size:0.82rem;">${r.C || "—"}</td>
+                <td style="font-size:0.82rem;">${r.D || "—"}</td>
+                <td style="font-size:0.82rem;">${r.E || "—"}</td>
+                <td style="font-size:0.82rem;">${r.F || "—"}</td>
+                <td style="font-size:0.82rem; font-weight:700;">${r.jumlahKerja}</td>
+                <td style="font-size:0.82rem;">${pctKerja}%</td>
+            </tr>`;
+    });
+    // Baris jumlah
+    const totPct = kpi.respond > 0 ? ((kpi.jumlahKerja / kpi.respond) * 100).toFixed(1) : "0";
+    tbody.innerHTML += `
+        <tr style="background:#f0f4ff; font-weight:700;">
+            <td colspan="2" style="font-size:0.82rem;">JUMLAH</td>
+            <td style="font-size:0.82rem;">${kpi.lulusan}</td>
+            <td style="font-size:0.82rem;">${kpi.A}</td>
+            <td style="font-size:0.82rem;">${kpi.B}</td>
+            <td style="font-size:0.82rem;">${kpi.C}</td>
+            <td style="font-size:0.82rem;">${kpi.D}</td>
+            <td style="font-size:0.82rem;">${kpi.E || "—"}</td>
+            <td style="font-size:0.82rem;">${kpi.F}</td>
+            <td style="font-size:0.82rem;">${kpi.jumlahKerja}</td>
+            <td style="font-size:0.82rem;">${totPct}%</td>
+        </tr>`;
+}
+
+// ── Apply Filter ──────────────────────────────────
+function applyFilter() {
+    const tahun   = document.getElementById("filter-tahun").value;
+    const program = document.getElementById("filter-program").value;
+    const data    = filterData(tahun, program);
+
+    const info = [];
+    if (tahun   !== "semua") info.push("Tahun: " + tahun);
+    if (program !== "semua") info.push(program.replace("Diploma ", ""));
+    document.getElementById("filter-info").textContent = info.length ? "Menapis: " + info.join(", ") : "";
+
+    updateKPI(data);
+    renderDonut(data);
+    renderBar(data);
+    renderTable(data);
+}
+
+function resetFilter() {
+    document.getElementById("filter-tahun").value   = "semua";
+    document.getElementById("filter-program").value = "semua";
+    const si = document.getElementById("search-input");
+    if (si) si.value = "";
+    applyFilter();
+}
+
+// ── Section Navigation ────────────────────────────
+function showSection(name, el) {
+    ["dashboard","laporan","sesi1","tentang"].forEach(s => {
+        document.getElementById("section-" + s).style.display = "none";
+    });
+    document.getElementById("section-" + name).style.display = "block";
+    document.querySelectorAll(".sidebar .nav-link").forEach(l => l.classList.remove("active"));
+    el.classList.add("active");
+    if (name === "laporan") setTimeout(renderLaporan, 50);
+    if (name === "sesi1")   setTimeout(renderSesi1, 50);
+}
+
+// ── Sidebar Toggle (Mobile) ───────────────────────
+function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("show");
+}
+
+// ── INIT ──────────────────────────────────────────
+initFilters();
+applyFilter();
+</script>
+</body>
+</html>
